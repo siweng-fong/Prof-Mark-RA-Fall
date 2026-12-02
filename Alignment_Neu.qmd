@@ -96,21 +96,6 @@ within_cluster_fit <- cluster_fit(
 
 head(within_cluster_fit)
 ```
-```{r}
-fmac.in.ld <- parameterEstimates(fit)
-
-nu <- matrix(fmac.in.ld$est[1:4], nrow = 4) |> t()
-lambda <- matrix(fmac.in.ld$est[11:14], nrow = 4) |> t()
-avg_sds <-  dat_neu[5:8] |> apply(2, var, na.rm = TRUE) |>
-  matrix(nrow = 4) |>
-  rowMeans() |>
-  sqrt()
-pinsearch::fmacs(
-    intercepts = nu,
-    loadings = lambda,
-    pooled_item_sd = avg_sds  # update SD
-)
-```
 
 ```{r}
 saveRDS(within_cluster_fit, "neu_within_cluster_fit.rds")
@@ -139,7 +124,7 @@ saveRDS(config_results2, "neu_config_results2.rds")
 ```
 
 ```{r}
-good_clusters <- config_results$cluster[which(config_results2$pvalue.swain.adj > .05 & config_results2$admissible)]
+good_clusters <- config_results2$cluster[which(config_results2$pvalue.swain.adj > .05 & config_results2$admissible)]
 
 message(
   "Using ", length(good_clusters),
@@ -194,6 +179,24 @@ summary(alignment)
 alignment$pars$psi0
 alignment$pars$alpha0
 ```
+```{r}
+all_var <- sapply(
+  items,
+  function(i)
+    tapply(dat_neu[[i]], dat_neu$id, var, na.rm = TRUE)
+)
+
+avg_var_between_cluster <- colMeans(all_var, na.rm = TRUE)
+avg_sd_between_cluster <- avg_var_between_cluster |> sqrt()
+
+pinsearch::fmacs(
+    intercepts = alignment$nu.aligned,
+    loadings = alignment$lambda.aligned,
+    pooled_item_sd = avg_sd_between_cluster  # update SD
+)
+```
 
 # 1. find the modification index of the five clusters when the freed path has not been freed (neu.1 ~~ neu.2), to see if there are any specific path that needed to be freed for that five specific cluster
 # 3. do once for each item (calculating the average latent variance of clusters for each of the item)
+
+Alignment : calculate 哥啲loading intercept 近似嘅，之後再睇下啲loading 同intercept 出到嚟係咪可以近似，之後再睇係咪invariance （fmacs cutoff = 0.2)

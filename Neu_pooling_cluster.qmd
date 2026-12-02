@@ -88,41 +88,41 @@ top_candidate
 ```{r}
 fits <- cluster_lavaan_fits(config_results)
 
-#calculation of fmacs
-lambda <- matrix(
-  all_loadings_df$est,
-  ncol = 4,
-  byrow = TRUE
-)
-
-nu <- matrix(
-  all_intercepts_df$est,
-  ncol = 4,
-  byrow = TRUE
-)
-
-dim(lambda)
-dim(nu)
-
-avg_sds <- dat_neu |>
-  dplyr::filter(id == i) |>
-  dplyr::select(neu.1:neu.4) |>
-  apply(2, sd, na.rm = TRUE)
-  
-pinsearch::fmacs(
-    intercepts = nu,
-    loadings = lambda,
-    pooled_item_sd = avg_sds  # update SD
-)
-
-all_var <- sapply(
-  items,
-  function(i)
-    tapply(dat_neu[[i]], dat_neu$id, var, na.rm = TRUE)
-)
-
-avg_var_between_cluster <- colMeans(all_var, na.rm = TRUE)
-avg_var_between_cluster
+# #calculation of fmacs
+# lambda <- matrix(
+#   all_loadings_df$est,
+#   ncol = 4,
+#   byrow = TRUE
+# )
+# 
+# nu <- matrix(
+#   all_intercepts_df$est,
+#   ncol = 4,
+#   byrow = TRUE
+# )
+# 
+# dim(lambda)
+# dim(nu)
+# 
+# avg_sds <- dat_neu |>
+#   dplyr::filter(id == i) |>
+#   dplyr::select(neu.1:neu.4) |>
+#   apply(2, sd, na.rm = TRUE)
+# 
+# all_var <- sapply(
+#   items,
+#   function(i)
+#     tapply(dat_neu[[i]], dat_neu$id, var, na.rm = TRUE)
+# )
+# 
+# avg_var_between_cluster <- colMeans(all_var, na.rm = TRUE)
+# avg_var_between_cluster
+#   
+# pinsearch::fmacs(
+#     intercepts = nu,
+#     loadings = lambda,
+#     pooled_item_sd = avg_sds  # update SD
+# )
 -------------
 modindices(fits[[20]], sort = TRUE)
 modindices(fits[[21]], sort = TRUE)
@@ -209,13 +209,7 @@ saveRDS(config_freed, "neu_config_freed_pooling.rds")
 
 config_freed
 ```
-```{r}
-modindices(fits[[20]])
-modindices(fits[[21]])
-modindices(fits[[55]])
-modindices(fits[[66]])
-modindices(fits[[77]])
-```
+
 
 
 ```{r}
@@ -424,3 +418,4 @@ modindices(fits_1[[66]], sort = TRUE)
 # modindices(fits_1[[77]], sort = TRUE)
 ```
 
+organise all the things in a quarto, add explanation for each step
