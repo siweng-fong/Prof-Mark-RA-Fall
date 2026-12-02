@@ -88,57 +88,7 @@ top_candidate
 ```{r}
 fits <- cluster_lavaan_fits(config_results)
 
-# fits <- fits[!sapply(fits, is.null)]
-
-for(i in unique(all_loadings_df$cluster)){
-
-}
-for(i in unique(all_intercepts_df$cluster)){
-
-}
-
-# all_pars <- lapply(seq_along(fits), function(i) {
-#   parameterEstimates(fits[[i]])
-# })
-
-#loading of each cluster
-
-# all_loadings <- lapply(fits, function(fit) {
-#   subset(
-#     parameterEstimates(fit),
-#     op == "=~"
-#   )
-# })
-
-all_loadings_df <- do.call(
-  rbind,
-  lapply(seq_along(all_loadings), function(i){
-    cbind(
-      cluster = i,
-      all_loadings[[i]]
-    )
-  })
-)
-
-#intrcept of each cluster
-# all_intercepts <- lapply(fits, function(fit) {
-#   subset(
-#     parameterEstimates(fit),
-#     op == "~1"
-#   )
-# })
-
-all_intercepts_df <- do.call(
-  rbind,
-  lapply(seq_along(all_intercepts), function(i){
-    cbind(
-      cluster = i,
-      all_loadings[[i]]
-    )
-  })
-)
-
-#calculation of fmac
+#calculation of fmacs
 lambda <- matrix(
   all_loadings_df$est,
   ncol = 4,
@@ -158,7 +108,7 @@ avg_sds <- dat_neu |>
   dplyr::filter(id == i) |>
   dplyr::select(neu.1:neu.4) |>
   apply(2, sd, na.rm = TRUE)
-
+  
 pinsearch::fmacs(
     intercepts = nu,
     loadings = lambda,
@@ -174,11 +124,11 @@ all_var <- sapply(
 avg_var_between_cluster <- colMeans(all_var, na.rm = TRUE)
 avg_var_between_cluster
 -------------
-modindices(fits[[20]])
-modindices(fits[[21]])
-modindices(fits[[55]])
-modindices(fits[[66]])
-modindices(fits[[77]])
+modindices(fits[[20]], sort = TRUE)
+modindices(fits[[21]], sort = TRUE)
+modindices(fits[[55]], sort = TRUE)
+modindices(fits[[66]], sort = TRUE)
+modindices(fits[[77]], sort = TRUE)
 -------------
 contributing_clusters <- pooled_mi$clusters[[1]]
 
@@ -199,12 +149,6 @@ participant_mi <- do.call(rbind, lapply(contributing_clusters, function(id) {
 participant_mi <- participant_mi[is.finite(participant_mi$mi), ]
 summary(participant_mi[, c("mi", "sepc.all")])
 ```
-----------
-
-----------
-```
-
-
 ```{r}
 old_par <- par(mfrow = c(2, 1))
 participant_id <- as.numeric(as.character(participant_mi$cluster))
@@ -379,5 +323,104 @@ pinsearch::fmacs(
     loadings = ld_part_Agency_mat,
     pooled_item_sd = avg_sds_part_Agency  # update SD
 )
+```
+-----------------------
+```{r}
+model_1 <- '
+level: 1
+fw =~ neu.1 + neu.2 + neu.3 + neu.4
+neu.1 ~~ neu.4
+
+level:2
+neu.1 ~~ neu.2 + neu.3 + neu.4
+neu.2 ~~ neu.3 + neu.4
+neu.3 ~~ neu.4
+'
+
+items <- c("neu.1", "neu.2", "neu.3", "neu.4")
+
+fit_1 <- cfa(
+  model_1,
+  data = dat_neu,
+  cluster = "id",
+  estimator = "MLR",
+  missing = "FIML"
+)
+```
+
+```{r}
+config_results_1 <- cluster_fit(
+  fit_1,
+  fit_measures = c("chisq.scaled", "rmsea.robust", "cfi.robust", "srmr"),
+  constraint = "none",
+  check.gradient = FALSE,
+  warn = FALSE,
+  likelihood = "normal",
+  return_lavaan = TRUE
+)
+```
+
+```{r}
+fits_1 <- cluster_lavaan_fits(config_results_1)
+
+modindices(fits_1[[20]], sort = TRUE)
+modindices(fits_1[[21]], sort = TRUE)
+# modindices(fits_1[[55]], sort = TRUE)
+# modindices(fits_1[[66]], sort = TRUE)
+modindices(fits_1[[77]], sort = TRUE)
+```
+```{r}
+View(config_results_1[config_results_1$cluster %in% c(20, 21, 77), ])
+```
+
+```{r}
+model_2 <- '
+level: 1
+fw =~ neu.1 + neu.2 + neu.3 + neu.4
+neu.1 ~~ neu.3
+
+level:2
+neu.1 ~~ neu.2 + neu.3 + neu.4
+neu.2 ~~ neu.3 + neu.4
+neu.3 ~~ neu.4
+'
+
+items <- c("neu.1", "neu.2", "neu.3", "neu.4")
+
+fit_2 <- cfa(
+  model_2,
+  data = dat_neu,
+  cluster = "id",
+  estimator = "MLR",
+  missing = "FIML"
+)
+```
+
+```{r}
+config_results_2 <- cluster_fit(
+  fit_2,
+  fit_measures = c("chisq.scaled", "rmsea.robust", "cfi.robust", "srmr"),
+  constraint = "none",
+  check.gradient = FALSE,
+  warn = FALSE,
+  likelihood = "normal",
+  return_lavaan = TRUE
+)
+```
+
+```{r}
+fits_2 <- cluster_lavaan_fits(config_results_2)
+```
+
+```{r}
+View(config_results_2[config_results_2$cluster %in% c(55, 66), ])
+```
+
+```{r}
+# modindices(fits_1[[20]], sort = TRUE)
+# modindices(fits_1[[21]], sort = TRUE)
+modindices(fits_1[[55]], sort = TRUE)
+modindices(fits_1[[66]], sort = TRUE)
+# modindices(fits_1[[77]], sort = TRUE)
 ```
 
